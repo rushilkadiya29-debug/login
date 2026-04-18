@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - EduRisk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-500 to-purple-600 min-h-screen flex items-center justify-center">
+
+<div class="bg-white rounded-2xl shadow-2xl flex w-[800px] overflow-hidden">
+
+  <!-- Left Branding -->
+  <div class="w-1/2 bg-indigo-600 text-white p-10 flex flex-col justify-center">
+    <h1 class="text-3xl font-bold mb-4">EduRisk</h1>
+    <p class="text-sm opacity-90">
+      Early Academic Risk Detection & Student Success Platform.
+    </p>
+
+    <div class="mt-10 text-sm opacity-80">
+      ✔ Track student performance  
+      <br/>✔ Identify risk early  
+      <br/>✔ Improve outcomes  
+    </div>
+  </div>
+
+  <!-- Right Login Form -->
+  <div class="w-1/2 p-10">
+
+    <h2 class="text-2xl font-bold mb-6 text-gray-800"</h2>
+
+    <input id="email" placeholder="Email"
+      class="w-full mb-4 p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+
+    <div class="relative mb-4">
+      <input id="password" type="password" placeholder="Password"
+        class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+
+      <button onclick="togglePassword()" 
+        class="absolute right-3 top-3 textblack-500 text-sm">
+        Show
+      </button>
+    </div>
+
+    <button onclick="login()"
+      class="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-xl transition">
+      Login
+    </button>
+
+    <p id="error" class="text-red-500 mt-3 text-sm"></p>
+
+    <p class="text-xs text-gray-500 mt-6">
+      Demo: student / teacher accounts
+    </p>
+
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const input = document.getElementById("password");
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const errorBox = document.getElementById("error");
+
+  errorBox.innerText = "";
+
+  if (!email || !password) {
+    errorBox.innerText = "Please fill all fields";
+    return;
+  }
+
+  const res = await fetch("http://localhost:5000/api/auth/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("role", data.role);
+
+    if (data.role === "admin") {
+      window.location.href = "admin.html";
+    } else {
+      window.location.href = "teacher.html";
+    }
+  } else {
+    errorBox.innerText = data.message;
+  }
+}
+</script>
+
+</body>
+</html>
